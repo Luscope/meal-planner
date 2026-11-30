@@ -125,10 +125,14 @@ h2 {
 .code-chars {
   display: flex;
   gap: 0.4rem;
+  width: 100%;
 }
 
 .code-char {
-  width: 2.4rem;
+  /* shrinks so all characters fit side by side on narrow phones */
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 2.4rem;
   height: 2.9rem;
   border-radius: var(--radius-sm);
   background: var(--color-surface-2);

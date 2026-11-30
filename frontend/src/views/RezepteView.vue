@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { extractErrorMessage } from '@/lib/api'
 import {
   DIET_TYPES,
@@ -40,6 +40,23 @@ const filters = reactive({
 const ingredientInput = ref('')
 const ingredientChips = ref<string[]>([])
 
+// Phones only: everything but the title search is folded away so that recipes
+// are visible right away. Wider screens always show all filters (see CSS).
+const filtersOpen = ref(false)
+
+const activeFilterCount = computed(
+  () =>
+    [
+      filters.cuisine,
+      filters.category,
+      filters.dietType,
+      filters.season,
+      ingredientChips.value.length > 0,
+      // v-model.number leaves '' behind when a number field is cleared
+      typeof filters.minCalories === 'number' || typeof filters.maxCalories === 'number',
+    ].filter(Boolean).length,
+)
+
 async function loadRecipes() {
   errorMessage.value = ''
   isLoading.value = true
@@ -66,6 +83,7 @@ async function loadRecipes() {
 }
 
 function applyFilters() {
+  filtersOpen.value = false
   page.value = 1
   loadRecipes()
 }
@@ -128,11 +146,12 @@ onMounted(async () => {
       <h1>Rezepte</h1>
       <RouterLink to="/rezepte/import" class="import-link">
         <AppIcon name="import" :size="18" />
-        Rezept importieren
+        <span class="import-long">Rezept importieren</span>
+        <span class="import-short">Importieren</span>
       </RouterLink>
     </div>
 
-    <form class="filters" @submit.prevent="applyFilters">
+    <form class="filters" :class="{ open: filtersOpen }" @submit.prevent="applyFilters">
       <div class="filters-row">
         <label class="search-field">
           Titel
@@ -141,6 +160,16 @@ onMounted(async () => {
             <input v-model="filters.search" type="search" placeholder="Rezept suchen" />
           </span>
         </label>
+
+        <button
+          type="button"
+          class="secondary filter-toggle"
+          :aria-expanded="filtersOpen"
+          @click="filtersOpen = !filtersOpen"
+        >
+          Filter<template v-if="activeFilterCount"> ({{ activeFilterCount }})</template>
+          <AppIcon name="chevron-down" :size="16" />
+        </button>
 
         <label class="ingredients-field">
           Zutaten
@@ -663,5 +692,101 @@ button:disabled {
   gap: 1rem;
   margin-top: 1.5rem;
   font-size: 0.9rem;
+}
+
+button.filter-toggle,
+.import-short {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .page-header {
+    align-items: center;
+  }
+
+  .page-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .import-link {
+    white-space: nowrap;
+    padding: 0 0.9rem;
+  }
+
+  .import-long {
+    display: none;
+  }
+
+  .import-short {
+    display: inline;
+  }
+
+  .filters {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  /* collapsed: only the search field and the "Filter" button */
+  .filters:not(.open) .ingredients-field,
+  .filters:not(.open) .filters-row + .filters-row,
+  .filters:not(.open) .filter-actions {
+    display: none;
+  }
+
+  .filters .search-field {
+    flex: 1;
+    min-width: 0;
+    /* the visible "Titel" caption is redundant next to the placeholder */
+    font-size: 0;
+    gap: 0;
+  }
+
+  .filters .search-field .input-with-icon {
+    font-size: 0.9375rem;
+  }
+
+  button.filter-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0 0.8rem;
+  }
+
+  .filter-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  .ingredients-field {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .filters-row + .filters-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filters-row + .filters-row label,
+  .select-wrapper select {
+    min-width: 0;
+  }
+
+  .calorie-range {
+    grid-column: 1 / -1;
+  }
+
+  .filter-actions button {
+    flex: 1;
+  }
+
+  .recipe-grid {
+    gap: 0.6rem;
+  }
+
+  .recipe-card {
+    min-height: 0;
+    padding: 0.8rem 0.9rem;
+    gap: 0.35rem;
+  }
 }
 </style>

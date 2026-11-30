@@ -31,9 +31,9 @@ import AppIcon from '@/components/AppIcon.vue'
   right: 0;
   bottom: 0;
   z-index: 10;
-  height: 84px;
+  height: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
-  padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
+  padding: 4px 8px calc(env(safe-area-inset-bottom, 0px) + 4px);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--color-surface);
@@ -45,7 +45,7 @@ import AppIcon from '@/components/AppIcon.vue'
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   color: var(--color-muted);
   text-decoration: none;
   font-size: 12px;

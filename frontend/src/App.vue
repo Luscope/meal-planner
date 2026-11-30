@@ -55,6 +55,14 @@ const auth = useAuthStore()
   flex-direction: column;
 }
 
+/* Without this, a view centred with "margin: 0 auto" inside the flex column
+   grows to the width of its widest child, which widens the whole page on
+   phones and pushes the tab bar out of sight. */
+.app-shell.has-sidebar .app-content > :deep(*) {
+  width: 100%;
+  min-width: 0;
+}
+
 .guest-header {
   display: flex;
   align-items: center;
@@ -126,7 +134,14 @@ const auth = useAuthStore()
   }
 
   .app-shell.has-sidebar .app-content {
-    padding-bottom: 84px;
+    padding-bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Phones: one shared, narrow page padding instead of each view's desktop one. */
+@media (max-width: 640px) {
+  .app-shell.has-sidebar .app-content > :deep(main) {
+    padding: 1rem 0.875rem 1.5rem;
   }
 }
 

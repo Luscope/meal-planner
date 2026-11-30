@@ -260,6 +260,20 @@ async function handleSubmit() {
   animation: modal-in 0.18s ease;
 }
 
+/* Phones: anchor the dialog at the top so the on-screen keyboard does not cover
+   the recipe search and its suggestions. */
+@media (max-width: 640px) {
+  .overlay {
+    align-items: flex-start;
+    padding: calc(env(safe-area-inset-top, 0px) + 0.75rem) 0.75rem 0.75rem;
+  }
+
+  .modal {
+    max-height: 100%;
+    padding: 1.1rem;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
