@@ -92,7 +92,8 @@ onMounted(async () => {
   await loadWeek()
 
   await nextTick()
-  if (viewMode.value === 'list') {
+  // On Monday today is already at the top – scrolling would only hide the header.
+  if (viewMode.value === 'list' && !isToday(weekStart.value)) {
     document.getElementById('today-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 })
@@ -192,11 +193,11 @@ function dayEntry(member: Summary['family_members'][number], day: Date) {
         <div class="mode-switch">
           <button type="button" :class="{ active: viewMode === 'grid' }" @click="setViewMode('grid')">
             <AppIcon name="calendar" :size="17" />
-            Kalender
+            <span>Kalender</span>
           </button>
           <button type="button" :class="{ active: viewMode === 'list' }" @click="setViewMode('list')">
             <AppIcon name="list" :size="17" />
-            Liste
+            <span>Liste</span>
           </button>
         </div>
 
@@ -305,7 +306,12 @@ function dayEntry(member: Summary['family_members'][number], day: Date) {
           <span v-if="isToday(day)" class="today-badge">Heute</span>
         </h2>
 
-        <div v-for="mealType in MEAL_TYPES" :key="mealType" class="meal-section">
+        <div
+          v-for="mealType in MEAL_TYPES"
+          :key="mealType"
+          class="meal-section"
+          :class="{ 'has-entries': entriesFor(day, mealType).length > 0 }"
+        >
           <h3 class="meal-section-title">{{ MEAL_TYPE_LABELS[mealType] }}</h3>
 
           <article
@@ -859,6 +865,117 @@ function dayEntry(member: Summary['family_members'][number], day: Date) {
   .summary-table td {
     padding: 0.5rem 0.4rem;
     font-size: 0.8rem;
+  }
+}
+
+/* Phones: header in two rows (title + view switch, week stepper + planning). */
+@media (max-width: 640px) {
+  .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+
+  .page-header h1 {
+    margin: 0;
+    font-size: 1.6rem;
+  }
+
+  .header-actions {
+    display: contents;
+  }
+
+  .mode-switch {
+    grid-template-columns: repeat(2, 2.75rem);
+    justify-self: end;
+  }
+
+  /* icons only; the text stays available to screen readers */
+  .mode-switch button {
+    width: 2.75rem;
+    height: 2.5rem;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .mode-switch span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .icon-button,
+  .today-button {
+    width: auto;
+    min-width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .day-list {
+    gap: 0.75rem;
+  }
+
+  .day-card {
+    scroll-margin-top: 8px;
+    padding: 0.75rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .day-card-title {
+    margin-bottom: 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  /* one row per meal: label on the left, entries and "+" on the right */
+  .meal-section {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: start;
+    margin-bottom: 0.4rem;
+  }
+
+  .meal-section > * {
+    grid-column: 2;
+  }
+
+  .meal-section > .meal-section-title {
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    line-height: 44px;
+  }
+
+  .day-list .meal-chip {
+    padding: 0.55rem 0.65rem;
+    margin-bottom: 0.4rem;
+    gap: 0.25rem;
+  }
+
+  .day-list .chip-title {
+    font-size: 0.9375rem;
+  }
+
+  .day-list .remove,
+  .day-list .rate-button {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .day-list .remove {
+    margin: -0.45rem -0.45rem 0 0;
+  }
+
+  /* once a meal is planned, adding another one is the rare case */
+  .meal-section.has-entries .add-button {
+    min-height: 36px;
+    padding: 0.25rem;
   }
 }
 </style>

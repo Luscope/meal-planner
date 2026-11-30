@@ -197,3 +197,22 @@ textarea:focus-visible,
   outline: none;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 35%, transparent);
 }
+
+:root {
+  --tabbar-height: 64px;
+}
+
+/* Fieldsets default to "min-width: min-content" and would not shrink on phones. */
+fieldset {
+  min-width: 0;
+}
+
+/* iOS Safari zooms into any field with text below 16px when it is focused,
+   which moves the tab bar off screen. !important beats the views' own sizes. */
+@media (max-width: 879px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

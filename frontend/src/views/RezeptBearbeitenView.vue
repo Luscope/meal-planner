@@ -545,4 +545,36 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* Phones: one ingredient becomes a small block – name, then quantity + unit,
+   then the note – instead of five columns side by side. */
+@media (max-width: 640px) {
+  .ingredient-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ingredient-row input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ingredient-row input:nth-of-type(1) {
+    grid-column: 1 / 3;
+  }
+
+  .ingredient-row input:nth-of-type(4) {
+    grid-column: 1 / -1;
+  }
+
+  .ingredient-row .remove {
+    grid-column: 3;
+    grid-row: 1;
+    width: 2.75rem;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+  }
+}
 </style>
